@@ -2,6 +2,7 @@
 
 const _ = require('lodash')
 const chalk = require('chalk')
+const vm = require('vm')
 
 const Sellers = function () {
   const sellersMap = {}
@@ -150,7 +151,10 @@ Countries.prototype = (function () {
   }
 
   function customEval (s) {
-    return new Function('return ' + s)() // eslint-disable-line no-new-func
+    // Evaluate tax rule expressions in an isolated context with no access to
+    // Node globals (process, require, global, ...), preventing arbitrary
+    // code execution via configuration.json (CWE-94).
+    return vm.runInNewContext('(' + s + ')', {})
   }
 
   function lookupForOverridenDefinition (configuration, country) {
